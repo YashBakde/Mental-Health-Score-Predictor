@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student mental health score estimator</title>
+  <meta name="description" content="Estimate a student's mental health score from social media use, study, sleep, activity and stress, using a trained Random Forest model." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400..700&family=Schibsted+Grotesk:wght@400..700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <span class="brand">Student mental health score</span>
+    <button type="button" id="api-status" class="api-status" data-state="checking">
+      <span class="api-dot" aria-hidden="true"></span>
+      <span id="api-status-text">Checking API…</span>
+    </button>
+  </header>
+
+  <main class="layout" id="top">
+    <div class="main-col">
+      <div class="intro">
+        <h1>Fill in the blanks for a student’s typical day.</h1>
+        <p>
+          A Random Forest model trained on 5,000 student survey responses turns your answers
+          into an estimated mental health score. A higher score means better mental health.
+        </p>
+      </div>
+
+      <form id="predict-form" class="story" novalidate autocomplete="off">
+
+        <fieldset>
+          <legend>About you</legend>
+          <p class="sentence">
+            I’m a
+            <label class="sr-only" for="gender">Gender</label>
+            <select id="gender" name="gender" class="blank">
+              <option value="Female" selected>female</option>
+              <option value="Male">male</option>
+            </select>
+            student,
+            <label class="sr-only" for="age">Age in years</label>
+            <input id="age" name="age" class="blank blank-num" type="number" inputmode="numeric"
+                   min="10" max="100" step="1" value="21" />
+            years old, studying at
+            <label class="sr-only" for="academic_level">Academic level</label>
+            <select id="academic_level" name="academic_level" class="blank">
+              <option value="High School">high school</option>
+              <option value="Undergraduate" selected>undergraduate</option>
+              <option value="Graduate">graduate</option>
+            </select>
+            level in
+            <label class="sr-only" for="country">Country</label>
+            <select id="country" name="country" class="blank">
+              <option value="India" selected>India</option>
+              <option value="USA">the USA</option>
+              <option value="Canada">Canada</option>
+              <option value="Australia">Australia</option>
+              <option value="UK">the UK</option>
+              <option value="Germany">Germany</option>
+              <option value="Mexico">Mexico</option>
+              <option value="Turkey">Turkey</option>
+              <option value="France">France</option>
+              <option value="Other">another country</option>
+            </select>.
+          </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your phone</legend>
+          <p class="sentence">
+            My most-used platform is
+            <label class="sr-only" for="most_used_platform">Most used platform</label>
+            <select id="most_used_platform" name="most_used_platform" class="blank">
+              <option value="Instagram" selected>Instagram</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Facebook">Facebook</option>
+              <option value="LinkedIn">LinkedIn</option>
+              <option value="YouTube">YouTube</option>
+              <option value="Twitter">Twitter</option>
+              <option value="Snapchat">Snapchat</option>
+              <option value="WhatsApp">WhatsApp</option>
+              <option value="LINE">LINE</option>
+              <option value="VKontakte">VKontakte</option>
+              <option value="KakaoTalk">KakaoTalk</option>
+              <option value="WeChat">WeChat</option>
+            </select>,
+            and I mostly use it for
+            <label class="sr-only" for="purpose_of_use">Main purpose of use</label>
+            <select id="purpose_of_use" name="purpose_of_use" class="blank">
+              <option value="Networking">networking</option>
+              <option value="Education">education</option>
+              <option value="Entertainment" selected>entertainment</option>
+              <option value="News">news</option>
+            </select>.
+            In total I spend about
+            <label class="sr-only" for="avg_daily_usage_hours">Hours per day on social media</label>
+            <input id="avg_daily_usage_hours" name="avg_daily_usage_hours" class="blank blank-num" type="number"
+                   inputmode="decimal" min="0" max="24" step="0.1" value="5" />
+            hours a day on social media and unlock my phone around
+            <label class="sr-only" for="daily_unlocks">Phone unlocks per day</label>
+            <input id="daily_unlocks" name="daily_unlocks" class="blank blank-num blank-wide" type="number"
+                   inputmode="numeric" min="0" step="1" value="170" />
+            times a day.
+          </p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Your days</legend>
+          <p class="sentence">
+            I study about
+            <label class="sr-only" for="study_hours">Study hours per day</label>
+            <input id="study_hours" name="study_hours" class="blank blank-num" type="number"
+                   inputmode="decimal" min="0" max="24" step="0.1" value="3" />
+            hours a day, get
+            <label class="sr-only" for="physical_activity_hours">Physical activity hours per day</label>
+            <input id="physical_activity_hours" name="physical_activity_hours" class="blank blank-num" type="number"
+                   inputmode="decimal" min="0" max="24" step="0.1" value="1.7" />
+            hours of physical activity, and sleep about
+            <label class="sr-only" for="sleep_hours_per_night">Sleep hours per night</label>
+            <input id="sleep_hours_per_night" name="sleep_hours_per_night" class="blank blank-num" type="number"
+                   inputmode="decimal" min="0" max="24" step="0.1" value="6.5" />
+            hours a night. Most days my stress level is
+            <label class="sr-only" for="stress_level">Stress level</label>
+            <select id="stress_level" name="stress_level" class="blank">
+              <option value="Low">low</option>
+              <option value="Medium" selected>medium</option>
+              <option value="High">high</option>
+              <option value="Very High">very high</option>
+            </select>.
+          </p>
+        </fieldset>
+
+        <div id="form-errors" class="form-errors" role="alert" hidden></div>
+
+        <div class="actions">
+          <button type="submit" id="submit-btn" class="btn-primary">Estimate score</button>
+          <button type="reset" id="reset-btn" class="btn-quiet">Reset answers</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="slip" id="result-panel" aria-labelledby="result-title">
+      <h2 id="result-title" class="slip-title">Estimated score</h2>
+
+      <div id="result-region" aria-live="polite">
+        <p id="result-empty" class="slip-empty">
+          Fill in the blanks, then choose Estimate score. The result appears here.
+        </p>
+
+        <div id="result" hidden>
+          <p class="score">
+            <span id="score-value" class="score-num">0.0</span>
+            <span class="score-of">out of 10</span>
+          </p>
+          <p id="score-verdict" class="verdict"></p>
+
+          <div class="scale">
+            <div id="scale-track" class="scale-track" role="img" aria-label="Score scale from 3 to 10">
+              <span id="zone-low" class="zone zone-low"></span>
+              <span id="zone-mid" class="zone zone-mid"></span>
+              <span id="zone-high" class="zone zone-high"></span>
+              <span id="tick-avg" class="tick-avg"></span>
+              <span id="marker" class="marker"></span>
+            </div>
+            <div id="scale-labels" class="scale-labels"></div>
+          </div>
+
+          <p id="score-detail" class="detail"></p>
+          <p id="score-accuracy" class="fine"></p>
+          <p id="range-note" class="note" hidden></p>
+        </div>
+      </div>
+
+      <p class="disclaimer">
+        This is a statistical estimate from survey data, not a diagnosis. If things feel hard right now,
+        talking with someone you trust or a mental health professional can help.
+      </p>
+    </aside>
+  </main>
+
+  <noscript>
+    <p class="noscript">This page needs JavaScript to send your answers to the prediction API.</p>
+  </noscript>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
