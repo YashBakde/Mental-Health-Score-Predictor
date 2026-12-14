@@ -11,7 +11,7 @@
 
 // Where your FastAPI server is running. Change this if you use another host or port,
 // or after you deploy the backend (for example "https://my-api.onrender.com").
-const API_BASE_URL = "http://127.0.0.1:8000".replace(/\/+$/, "");
+const API_BASE_URL = "https://mental-health-score-predictor-sosx.onrender.com/".replace(/\/+$/, "");
 const REQUEST_TIMEOUT_MS = 15000;
 const HEALTH_TIMEOUT_MS = 4000;
 
