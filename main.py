@@ -1,10 +1,12 @@
 import joblib
 import sklearn.compose._column_transformer
 import pandas as pd
+from fastapi.responses import FileResponse
 from fastapi import FastAPI
 from pydantic import BaseModel, Field
 from typing import Literal
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 # Patch for models saved in scikit-learn < 1.4
 if not hasattr(sklearn.compose._column_transformer, "_RemainderColsList"):
@@ -49,7 +51,7 @@ class PredictionResponse(BaseModel):
 
 @app.get('/')
 def greet():
-    return {'message': 'Welcome to Sheriyans AI School Guys'}
+    return FileResponse('frontend/index.html')
 
 
 @app.post('/predict', response_model=PredictionResponse)
@@ -74,3 +76,5 @@ def predict(data: StudentData):
 
     prediction = model.predict(input_row)[0]
     return PredictionResponse(predicted_mental_health_score=round(float(prediction), 2))
+
+app.mount('/', StaticFiles(directory='frontend', html=True), name='frontend')
